@@ -70,6 +70,28 @@ export function ProductCard({
     }
   }
 
+  // stock label shown on every card
+  const stockCount = Number(stock) || 0;
+
+  const stockStatus =
+    stockCount > 10
+      ? {
+          label: "In Stock",
+          badge: "border-emerald-200 bg-emerald-50 text-emerald-700",
+          dot: "bg-emerald-500",
+        }
+      : stockCount > 0
+      ? {
+          label: "Low Stock",
+          badge: "border-amber-200 bg-amber-50 text-amber-700",
+          dot: "bg-amber-500",
+        }
+      : {
+          label: "Out of Stock",
+          badge: "border-red-200 bg-red-50 text-red-700",
+          dot: "bg-red-500",
+        };
+
   function clickHandler(){
     navigate(`/products/${_id}`)
   }
@@ -152,11 +174,18 @@ export function ProductCard({
             </button>
           </div>
         )}
-          <div className="mt-3 flex justify-between text-sm font-semibold text-red-600">
+          <div className="mt-3 flex items-center justify-between gap-2">
             
-              {stock ===0 && <p className="text-sm text-red-600">Out of stock</p>}
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${stockStatus.badge}`}
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${stockStatus.dot}`} />
+                {stockStatus.label}
+              </span>
             
-            {user && user.role === "admin" &&  isDeleted ? "deleted" : ""}
+            {user && user.role === "admin" && isDeleted && (
+              <span className="text-xs font-semibold text-red-600">deleted</span>
+            )}
           </div>
         
       </div>

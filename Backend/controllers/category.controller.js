@@ -1,4 +1,5 @@
 const Category = require("../models/category.model")
+const Product = require("../models/product.model")
 const categoryData = require("../category.json")
 const {asyncHandler} = require("../utils/asyncHandler")
 const {ApiError} = require("../utils/ApiError")
@@ -6,8 +7,25 @@ const {ApiResponse} = require("../utils/ApiResponse")
 
 const fetchAllCategories = asyncHandler(async(req,res,next)=>{
     
-        const categories = await Category.find()
-        return res.status(200).json(new ApiResponse(200,"Successfully fetched Categories", categories))
+        // active products grouped by category label, in a single pass
+        const [categories, productCounts] = await Promise.all([
+            Category.find().lean(),
+            Product.aggregate([
+                { $match: { deleted: { $ne: true } } },
+                { $group: { _id: "$category", count: { $sum: 1 } } },
+            ]),
+        ])
+
+        const countByLabel = new Map(
+            productCounts.map(({ _id, count }) => [_id, count])
+        )
+
+        const categoriesWithProductCount = categories.map((category) => ({
+            ...category,
+            productCount: countByLabel.get(category.label) || 0,
+        }))
+
+        return res.status(200).json(new ApiResponse(200,"Successfully fetched Categories", categoriesWithProductCount))
       
 })
 
