@@ -2,7 +2,6 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 import webpack from 'webpack'
 import HtmlWebpackPlugin from 'html-webpack-plugin'
-import Template from '@type/tailwind-custom-templates'
 import dotenv from 'dotenv'
 
 
